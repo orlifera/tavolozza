@@ -4,7 +4,7 @@ enum Appearance: String, Codable, CaseIterable { case system, dark, light }
 
 /// What the app remembers. A key that is missing from the file keeps its default.
 struct AppState: Codable, Equatable {
-    /// nil follows the wallpaper.
+    /// Takes the colours from this picture and leaves the desktop alone. nil follows the wallpaper.
     var picture: String?
     var appearance = Appearance.system
     /// Ids of the programs that get a file. None, until someone asks for it.
@@ -13,6 +13,12 @@ struct AppState: Codable, Equatable {
     /// The accent setting from before Tavolozza changed it. `hadAccent` tells "none" from "not saved".
     var hadAccent = false
     var oldAccent: Int?
+    /// Where the gallery looks for wallpapers. nil is Pictures/Wallpapers.
+    var folder: String?
+    /// Pictures and plain colours that were added by hand.
+    var added: [String] = [], colours: [String] = []
+    /// Change the wallpaper on all Spaces, not only on the one in view.
+    var everySpace = true
 
     init() {}
     init(from d: Decoder) throws {
@@ -23,6 +29,10 @@ struct AppState: Codable, Equatable {
         accent = try c.decodeIfPresent(Bool.self, forKey: .accent) ?? false
         hadAccent = try c.decodeIfPresent(Bool.self, forKey: .hadAccent) ?? false
         oldAccent = try c.decodeIfPresent(Int.self, forKey: .oldAccent)
+        folder = try c.decodeIfPresent(String.self, forKey: .folder)
+        added = try c.decodeIfPresent([String].self, forKey: .added) ?? []
+        colours = try c.decodeIfPresent([String].self, forKey: .colours) ?? []
+        everySpace = try c.decodeIfPresent(Bool.self, forKey: .everySpace) ?? true
     }
 }
 

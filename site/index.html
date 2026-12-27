@@ -65,14 +65,14 @@
 <div class="strip" aria-hidden="true"><i style="background:var(--ground)"></i><i style="background:var(--surface)"></i><i style="background:var(--line)"></i><i style="background:var(--muted)"></i><i style="background:var(--text)"></i><i style="background:var(--accent)"></i><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i><i style="background:var(--magenta)"></i><i style="background:var(--cyan)"></i></div>
 <section class="wrap open">
   <h1>Your wallpaper picks the colours</h1>
-  <div><p>Tavolozza is a small Mac app. It reads the picture on your desktop and makes a theme from it for your terminal, its tools and your editor.</p><a class="get" href="#install">Get Tavolozza</a></div>
+  <div><p>Tavolozza is a small Mac app. Choose a picture or a plain colour for your desktop, and it makes a matching theme for your terminal, its tools and your editor.</p><a class="get" href="#install">Get Tavolozza</a></div>
 </section>
 <section class="wrap picks" aria-label="Try a picture: this page takes its colours"><button type="button" data-pick="great-wave" aria-pressed="true"><img src="great-wave-small.webp" alt="" width="120" height="72"><span>The Great Wave<small>Hokusai</small></span></button><button type="button" data-pick="red-fuji" aria-pressed="false"><img src="red-fuji-small.webp" alt="" width="120" height="72"><span>Red Fuji<small>Hokusai</small></span></button><button type="button" data-pick="horatii" aria-pressed="false"><img src="horatii-small.webp" alt="" width="120" height="72"><span>Oath of the Horatii<small>David</small></span></button><button type="button" data-pick="tago-bay" aria-pressed="false"><img src="tago-bay-small.webp" alt="" width="120" height="72"><span>Tago Bay<small>Hokusai</small></span></button></section>
 
 <section class="apps"><div class="wrap">
   <div class="two">
     <div><h2>One picture, seven programs</h2><p>Change your wallpaper and the programs you switched on get new colours. You add one line to each program’s settings, once. The app gives you the line to copy.</p><p class="soft">Tavolozza only writes files with its own name. If a file there isn’t Tavolozza’s, it leaves it alone, and switching a program off removes the file.</p></div>
-    <img class="shot" id="shot" src="app-great-wave.webp" alt="The Tavolozza window: the picture, its colours, a terminal sample and a switch for each program" width="1720" height="1200" loading="lazy">
+    <img class="shot" id="shot" src="app-great-wave.webp" alt="The Tavolozza window: the picture, its colours, a gallery of wallpapers and a switch for each program" width="2000" height="1400" loading="lazy">
   </div>
   <table><tbody>
     <tr><th>Ghostty</th><td><code>theme = tavolozza</code></td></tr>
@@ -84,6 +84,11 @@
     <tr><th>VS Code, Cursor</th><td>Copy the colours and paste them into settings.json. These don’t update by themselves.</td></tr>
   </tbody></table>
 </div></section>
+
+<section class="wrap read two">
+  <div><h2>See the colours before you choose</h2><p>The gallery shows every wallpaper in your folder with the colours it would give. Click one and it’s on your desktop, on every Space.</p><p class="soft">Not in the mood for a picture? Pick a plain colour or mix your own. It gets a full theme too.</p></div>
+  <img class="shot" src="app-plain.webp" alt="The Tavolozza window with a plain dark teal as the wallpaper and the theme it gives" width="2000" height="1400" loading="lazy">
+</section>
 
 <section class="wrap read two">
 <pre class="term"><span class="b">~/projects/site</span> <span class="m">main</span>
@@ -102,13 +107,13 @@
     <li>Unzip the download and drag <b>Tavolozza</b> into <b>Applications</b>.</li>
     <li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li>
     <li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
-    <li>Switch on the programs you use and paste each setup line.</li>
+    <li>Choose a wallpaper, switch on the programs you use and paste each setup line.</li>
   </ol><p class="soft" style="font-size:15px">To check the download, run <code>shasum -a 256 ~/Downloads/Tavolozza.zip</code>. It should print <code style="overflow-wrap:anywhere">SHA_PLACEHOLDER</code></p></div>
 </div></section>
 
 <section class="wrap faq"><h2>Questions</h2><div>
-  <section><h3>Does it work with moving wallpapers?</h3><p>No, a video has no single set of colours. Choose a still picture in the app instead, and your wallpaper can stay as it is.</p></section>
-  <section><h3>Can I use a picture that isn’t my wallpaper?</h3><p>Yes. Click “Choose a picture”. Your desktop doesn’t change.</p></section>
+  <section><h3>Does it work with moving wallpapers?</h3><p>No, a video has no single set of colours. Choose a still picture or a plain colour instead.</p></section>
+  <section><h3>Can I use a picture that isn’t my wallpaper?</h3><p>Yes. Right-click it in the gallery and choose “Take only the colours”. Your desktop doesn’t change.</p></section>
   <section><h3>Does my picture leave my Mac?</h3><p>No. Tavolozza never uses the network, and there is no account.</p></section>
   <section><h3>Can my own app use the colours?</h3><p>Yes. The current theme is a small JSON file, described in the <a href="https://github.com/orlifera/tavolozza/blob/main/docs/palette-file.md">documentation</a>.</p></section>
 </div></section>

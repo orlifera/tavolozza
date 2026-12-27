@@ -59,6 +59,38 @@ final class CoreTests: XCTestCase {
     func testAccentIsTheNearestOne() {
         XCTAssertEqual([0x808080, 0xe0383e, 0x007aff, 0x62ba46, 0xf7821b].map { SystemAccent.nearest(Ink($0)) }, [-1, 0, 4, 3, 1])
     }
+    func testPlainColours() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }
+        XCTAssertEqual(Plain.parse("#1b2748"), Ink(0x1b2748)); XCTAssertEqual(Plain.parse("1B2748"), Ink(0x1b2748)); for bad in ["", "#12345", "#gggggg", "1b27481", "+12345"] { XCTAssertNil(Plain.parse(bad), bad) }
+        for c in Plain.offered.map({ Ink($0) }) {
+            let u = try Plain.file(c, in: d), s = try Extractor.swatches(of: u); XCTAssertEqual(try Plain.file(c, in: d), u); XCTAssertEqual(Plain.colour(of: u, in: d), c); XCTAssertEqual(Plain.name(of: u, in: d), c.hex)
+            XCTAssertEqual(s.count, 1, c.hex); XCTAssertLessThan(s[0].color.distance(Lab(c)), 0.0001, c.hex)
+            let t = Theme(name: c.hex, swatches: s); for k in [t.dark, t.light] { XCTAssertGreaterThanOrEqual(k.text.contrast(k.background), 7); XCTAssertGreaterThanOrEqual(k.accent.contrast(k.background), 4.5) }
+        }
+        XCTAssertNil(Plain.colour(of: URL(fileURLWithPath: "/x/1b2748.png"), in: d)); XCTAssertEqual(Plain.name(of: URL(fileURLWithPath: "/x/1b2748.png"), in: d), "1b2748")
+    }
+    func testShelf() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }
+        try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true); for n in ["b10.jpg", "b2.PNG", "notes.txt", ".hidden.png"] { try Data().write(to: d.appendingPathComponent(n)) }
+        let other = d.appendingPathComponent("notes.txt").path
+        XCTAssertEqual(Shelf.pictures(folder: d.path, added: [d.path + "/b2.PNG", "/gone.png", other]).map(\.lastPathComponent), ["b2.PNG", "b10.jpg", "notes.txt"]); XCTAssertEqual(Shelf.pictures(folder: nil, added: []), [])
+    }
+    private func entry(_ file: String, packed: Bool = false) throws -> [String: Any] {
+        let c: [String: Any] = ["type": "imageFile", "url": ["relative": URL(fileURLWithPath: file).absoluteString]]
+        return ["Content": ["Choices": [["Configuration": packed ? try PropertyListSerialization.data(fromPropertyList: c, format: .binary, options: 0) as Any : c]]], "LastUse": Date(timeIntervalSince1970: 1)]
+    }
+    func testSpreadReachesEverySpaceAndNothingElse() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }; try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let lock = try entry("/w/lock.jpg"), new = "/w/my new.png"
+        let s: [String: Any] = ["AllSpacesAndDisplays": ["Idle": lock], "Displays": ["d": ["Desktop": try entry(new, packed: true), "Idle": lock]],
+                                "Spaces": ["1": ["Default": ["Desktop": try entry("/w/old.jpg"), "Idle": lock], "Displays": ["d": ["Desktop": try entry("/w/old.jpg", packed: true)]]], "": ["Default": ["Idle": lock]]]]
+        let file = d.appendingPathComponent("Index.plist"), backup = d.appendingPathComponent("before.plist"); let raw = try PropertyListSerialization.data(fromPropertyList: s, format: .binary, options: 0); try raw.write(to: file)
+        XCTAssertThrowsError(try WallpaperStore.spread("/w/missing.png", store: file, backup: backup, wait: 0)); XCTAssertEqual(try Data(contentsOf: file), raw, "nothing changes if the picture was never recorded")
+        XCTAssertEqual(try WallpaperStore.spread(new, store: file, backup: backup), 2); XCTAssertEqual(try Data(contentsOf: backup), raw)
+        var after = WallpaperStore.read(file)!, all: [String?] = []; WallpaperStore.walk(&after) { all.append(WallpaperStore.path($0)); return nil }; XCTAssertEqual(all, [new, new, new])
+        XCTAssertEqual(WallpaperStore.path((after["AllSpacesAndDisplays"] as! [String: [String: Any]])["Idle"]!), "/w/lock.jpg")
+        XCTAssertEqual(try WallpaperStore.spread(new, store: file, backup: backup), 0)
+    }
     func testStoreKeepsDefaultsForMissingKeys() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: dir) }
         Store(folder: dir).update { $0.targets = ["kitty"]; $0.appearance = .dark }

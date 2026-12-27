@@ -6,6 +6,8 @@ let customData = ProcessInfo.processInfo.environment["TAVOLOZZA_DATA"]
 let dataFolder = customData.map { URL(fileURLWithPath: $0, isDirectory: true) }
     ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Tavolozza", isDirectory: true)
 let homeFolder = customData == nil ? FileManager.default.homeDirectoryForCurrentUser : dataFolder.appendingPathComponent("home", isDirectory: true)
+/// A development copy may change the real desktop only with TAVOLOZZA_DESKTOP=1.
+let changesDesktop = ProcessInfo.processInfo.environment["TAVOLOZZA_DESKTOP"] != nil
 let store = Store(folder: dataFolder)
 
 @MainActor func every(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void) {
