@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavolozza: Terminal and Editor Themes from Your Mac Wallpaper</title>
+<meta name="description" content="Tavolozza is a free Mac app that turns any wallpaper into a readable colour theme for Ghostty, kitty, Alacritty, Warp, btop, fzf and VS Code.">
+<link rel="canonical" href="https://tavolozza-app.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tavolozza-app.netlify.app/">
+<meta property="og:title" content="Tavolozza: your wallpaper picks the colours">
+<meta property="og:description" content="A free Mac app that turns any wallpaper into a readable colour theme for your terminal and editor.">
+<meta property="og:image" content="https://tavolozza-app.netlify.app/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" as="image" href="great-wave.webp">
+<style>
+  @font-face { font-family: Marcellus; src: url(marcellus.woff2) format("woff2"); font-display: swap; }
+  /* Written by the app itself: Tavolozza palette <picture> */
+  :root { color-scheme: dark; --ground: #0f1c2d; --surface: #1a283a; --line: #344457; --muted: #728295; --soft: #acb9c9; --text: #e4ecf6; --accent: #caac7f; --on: #0f1c2d; --red: #da9c96; --green: #91bb91; --yellow: #c5aa77; --blue: #90b0de; --magenta: #c79ec8; --cyan: #71bdc1; }
+  [data-t="red-fuji"] { color-scheme: light; --ground: #f0f5f9; --surface: #e3ebf0; --line: #c4d4dd; --muted: #75828a; --soft: #4b545a; --text: #1e2225; --accent: #ac412f; --on: #f0f5f9; --red: #9e483d; --green: #337738; --yellow: #7d6308; --blue: #3866a8; --magenta: #874c8b; --cyan: #067479; }
+  [data-t="horatii"] { color-scheme: dark; --ground: #191a2a; --surface: #252637; --line: #3f4153; --muted: #7d7f92; --soft: #b4b6c6; --text: #e9eaf4; --accent: #f89082; --on: #191a2a; --red: #e09990; --green: #8bbd8c; --yellow: #c5ab6c; --blue: #8eafe6; --magenta: #cb9bcd; --cyan: #64bfc4; }
+  [data-t="tago-bay"] { color-scheme: light; --ground: #f9f4ea; --surface: #f1e8db; --line: #dfcfb4; --muted: #8c7e68; --soft: #5b5141; --text: #262119; --accent: #7e6438; --on: #f9f4ea; --red: #8c5550; --green: #527044; --yellow: #766530; --blue: #456990; --magenta: #7c577e; --cyan: #287181; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 18px/1.6 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  body, .strip i, .get, .term, .apps { transition: background-color .6s, color .6s; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: -.01em; line-height: 1.05; }
+  h1 { font-size: clamp(42px, 6.4vw, 84px); } h2 { font-size: clamp(34px, 4.4vw, 56px); } h3 { margin: 0; font-size: 19px; }
+  p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .86em; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+  .soft { color: var(--soft); }
+  .hero { position: relative; height: min(58svh, 620px); min-height: 340px; overflow: hidden; }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  .strip { display: flex; height: clamp(44px, 7vw, 84px); } .strip i { flex: 1; }
+  .open { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px 64px; padding-block: 56px 40px; align-items: end; }
+  .open p { font-size: 20px; }
+  .get { display: inline-block; margin-top: 22px; background: var(--accent); color: var(--on); padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+  .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding-bottom: 88px; }
+  .picks button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; border-radius: 12px; }
+  .picks img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 12px; }
+  .picks [aria-pressed=true] img { box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--accent); }
+  .picks span { display: block; padding-top: 12px; font-weight: 600; font-size: 16px; line-height: 1.3; } .picks small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+  .apps { background: var(--surface); padding-block: 88px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; align-items: center; } .two > div > * + * { margin-top: 18px; }
+  .shot { border-radius: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / .28); width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin-top: 48px; font-size: 16px; } td, th { text-align: left; padding: 13px 16px 13px 0; border-top: 1px solid var(--line); vertical-align: top; } th { font-weight: 600; white-space: nowrap; } td code { overflow-wrap: anywhere; }
+  .read { padding-block: 96px; }
+  .term { background: var(--surface); border-radius: 14px; padding: 24px 26px; margin: 0; overflow-x: auto; line-height: 1.75; }
+  .r { color: var(--red); } .g { color: var(--green); } .y { color: var(--yellow); } .b { color: var(--blue); } .m { color: var(--magenta); } .a { color: var(--accent); } .q { color: var(--muted); }
+  .install { padding-block: 16px 96px; } .install .two { align-items: start; } ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
+  .faq { padding-bottom: 96px; } .faq div { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; margin-top: 36px; } .faq p { margin-top: 6px; color: var(--soft); font-size: 17px; }
+  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  @media (max-width: 760px) { .open, .two, .faq div { grid-template-columns: minmax(0, 1fr); } .picks { grid-template-columns: 1fr 1fr; } .hero { height: 42svh; min-height: 260px; } .open { padding-top: 36px; } .apps, .read { padding-block: 64px; } td, th { padding-right: 12px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><img id="picture" src="great-wave.webp" alt="The picture that gives this page its colours: The Great Wave by Hokusai" width="2000" height="1200"></div>
+<div class="strip" aria-hidden="true"><i style="background:var(--ground)"></i><i style="background:var(--surface)"></i><i style="background:var(--line)"></i><i style="background:var(--muted)"></i><i style="background:var(--text)"></i><i style="background:var(--accent)"></i><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i><i style="background:var(--magenta)"></i><i style="background:var(--cyan)"></i></div>
+<section class="wrap open">
+  <h1>Your wallpaper picks the colours</h1>
+  <div><p>Tavolozza is a small Mac app. It reads the picture on your desktop and makes a theme from it for your terminal, its tools and your editor.</p><a class="get" href="#install">Get Tavolozza</a></div>
+</section>
+<section class="wrap picks" aria-label="Try a picture: this page takes its colours"><button type="button" data-pick="great-wave" aria-pressed="true"><img src="great-wave-small.webp" alt="" width="120" height="72"><span>The Great Wave<small>Hokusai</small></span></button><button type="button" data-pick="red-fuji" aria-pressed="false"><img src="red-fuji-small.webp" alt="" width="120" height="72"><span>Red Fuji<small>Hokusai</small></span></button><button type="button" data-pick="horatii" aria-pressed="false"><img src="horatii-small.webp" alt="" width="120" height="72"><span>Oath of the Horatii<small>David</small></span></button><button type="button" data-pick="tago-bay" aria-pressed="false"><img src="tago-bay-small.webp" alt="" width="120" height="72"><span>Tago Bay<small>Hokusai</small></span></button></section>
+
+<section class="apps"><div class="wrap">
+  <div class="two">
+    <div><h2>One picture, seven programs</h2><p>Change your wallpaper and the programs you switched on get new colours. You add one line to each program’s settings, once. The app gives you the line to copy.</p><p class="soft">Tavolozza only writes files with its own name. If a file there isn’t Tavolozza’s, it leaves it alone, and switching a program off removes the file.</p></div>
+    <img class="shot" id="shot" src="app-great-wave.webp" alt="The Tavolozza window: the picture, its colours, a terminal sample and a switch for each program" width="1720" height="1200" loading="lazy">
+  </div>
+  <table><tbody>
+    <tr><th>Ghostty</th><td><code>theme = tavolozza</code></td></tr>
+    <tr><th>kitty</th><td><code>include tavolozza.conf</code></td></tr>
+    <tr><th>Alacritty</th><td><code>general.import = ["~/.config/alacritty/tavolozza.toml"]</code></td></tr>
+    <tr><th>Warp</th><td>Pick Tavolozza in Settings, Appearance, Themes</td></tr>
+    <tr><th>btop</th><td><code>color_theme = "tavolozza"</code></td></tr>
+    <tr><th>fzf</th><td><code>source ~/.config/tavolozza/fzf.sh</code></td></tr>
+    <tr><th>VS Code, Cursor</th><td>Copy the colours and paste them into settings.json. These don’t update by themselves.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="wrap read two">
+<pre class="term"><span class="b">~/projects/site</span> <span class="m">main</span>
+<span class="a">❯</span> git status --short
+<span class="y"> M</span> index.html
+<span class="r">??</span> pictures/
+<span class="a">❯</span> npm test
+<span class="g">✔</span> 42 passed
+<span class="q"># quiet, but still there</span></pre>
+  <div><h2>Pretty is no use if you can’t read it</h2><p>Text always has a contrast of at least 7 to 1 with the background, and every terminal colour at least 4.5 to 1. If the picture’s own shade is too faint, Tavolozza moves its lightness until it isn’t.</p><p class="soft">Red leans towards your picture but stays red, so an error still looks like one. Every picture gives a dark and a light theme, and Tavolozza follows your Mac between them.</p></div>
+</section>
+
+<section class="wrap install" id="install"><div class="two">
+  <div><h2>Mix your own</h2><p class="soft">You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><a class="get" href="Tavolozza.zip" download>Download for Mac</a><p class="soft" style="font-size:15px">Tavolozza VERSION, SIZE_MB MB</p></div>
+  <div><ol>
+    <li>Unzip the download and drag <b>Tavolozza</b> into <b>Applications</b>.</li>
+    <li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li>
+    <li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+    <li>Switch on the programs you use and paste each setup line.</li>
+  </ol><p class="soft" style="font-size:15px">To check the download, run <code>shasum -a 256 ~/Downloads/Tavolozza.zip</code>. It should print <code style="overflow-wrap:anywhere">SHA_PLACEHOLDER</code></p></div>
+</div></section>
+
+<section class="wrap faq"><h2>Questions</h2><div>
+  <section><h3>Does it work with moving wallpapers?</h3><p>No, a video has no single set of colours. Choose a still picture in the app instead, and your wallpaper can stay as it is.</p></section>
+  <section><h3>Can I use a picture that isn’t my wallpaper?</h3><p>Yes. Click “Choose a picture”. Your desktop doesn’t change.</p></section>
+  <section><h3>Does my picture leave my Mac?</h3><p>No. Tavolozza never uses the network, and there is no account.</p></section>
+  <section><h3>Can my own app use the colours?</h3><p>Yes. The current theme is a small JSON file, described in the <a href="https://github.com/orlifera/tavolozza/blob/main/docs/palette-file.md">documentation</a>.</p></section>
+</div></section>
+</main>
+<footer><div class="wrap"><a href="https://github.com/orlifera/tavolozza">Source on GitHub</a><a href="https://cornice-app.netlify.app/">Cornice, a glass bar for your Mac</a><span class="soft">Paintings: Hokusai and David, public domain</span></div></footer>
+<script>
+  const names = { "great-wave": "The Great Wave by Hokusai", "red-fuji": "Red Fuji by Hokusai", "horatii": "Oath of the Horatii by David", "tago-bay": "Tago Bay by Hokusai" };
+  const picks = document.querySelectorAll("[data-pick]"), picture = document.getElementById("picture"), shot = document.getElementById("shot");
+  picks.forEach(b => b.addEventListener("click", () => {
+    const n = b.dataset.pick;
+    document.documentElement.dataset.t = n;
+    picks.forEach(o => o.setAttribute("aria-pressed", o === b));
+    picture.src = n + ".webp"; picture.alt = "The picture that gives this page its colours: " + names[n]; shot.src = "app-" + n + ".webp";
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tavolozza-app.netlify.app/sitemap.xml
