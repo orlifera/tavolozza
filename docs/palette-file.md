@@ -7,7 +7,7 @@ After each change it posts the distributed notification `app.tavolozza.palette`,
 | Key | Holds |
 |---|---|
 | `version` | `1`. A change that breaks readers raises it. |
-| `name` | The name of the picture, without its extension |
+| `name` | The name of the picture, without its extension, or a plain colour such as `#173b3f`. For showing, not for file names |
 | `dark`, `light` | One theme for each appearance |
 
 Each theme has `background`, `surface`, `border`, `muted`, `subtext`, `text`, `accent`, `onAccent` (text on the accent) and `ansi`, the sixteen terminal colours: eight normal, eight bright. Every colour is a string such as `"#0f1c2d"`.

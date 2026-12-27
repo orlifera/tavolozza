@@ -61,7 +61,7 @@ import Observation
         do {
             theme = Theme(name: Plain.name(of: u, in: dataFolder), swatches: try Extractor.swatches(of: u))
             picture = NSImage(contentsOf: u); problem = nil; publish(); apply()
-        } catch { problem = "This wallpaper is not a still picture, so its colours cannot be read. Choose a picture instead." }
+        } catch { problem = "This wallpaper is not a still picture, so its colours cannot be read. Choose a picture or a plain colour below." }
     }
     /// The file that other apps read, and a message to those that are running.
     private func publish() {

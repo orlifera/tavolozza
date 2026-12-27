@@ -16,6 +16,7 @@ extension Ink { var color: Color { let c = channels; return Color(.sRGB, red: c[
 
 struct MainView: View {
     private var engine: Engine { .shared }
+    private static let blank = Theme(name: "", swatches: [Swatch(color: Lab(Ink(0x2f4550)), weight: 1)])
     var body: some View {
         if let t = engine.theme, let s = engine.scheme {
             HStack(spacing: 0) {
@@ -25,8 +26,17 @@ struct MainView: View {
             .frame(width: 1000, height: 700).background(s.background.color).foregroundStyle(s.text.color).tint(s.accent.color)
             .environment(\.colorScheme, engine.isDark ? .dark : .light).ignoresSafeArea()
         } else {
-            ContentUnavailableView { Label("No picture yet", systemImage: "paintpalette") } description: { Text(engine.problem ?? "Reading the wallpaper…") } actions: { Button("Choose a picture…", action: choosePicture) }
-                .frame(width: 1000, height: 700)
+            let t = Self.blank, s = engine.isDark ? t.dark : t.light // no wallpaper can be read, so the gallery is the way in
+            VStack(spacing: 0) {
+                VStack(spacing: 10) {
+                    Text("Choose a wallpaper").font(.system(size: 24, weight: .semibold))
+                    Text(engine.problem ?? "Reading your wallpaper…").foregroundStyle(s.subtext.color).multilineTextAlignment(.center).frame(maxWidth: 520)
+                    Button("Take only the colours of a picture…", action: choosePicture)
+                }.frame(maxWidth: .infinity).frame(height: 200).background(s.surface.color)
+                Wallpapers(scheme: s)
+            }
+            .frame(width: 1000, height: 700).background(s.background.color).foregroundStyle(s.text.color).tint(s.accent.color)
+            .environment(\.colorScheme, engine.isDark ? .dark : .light).ignoresSafeArea()
         }
     }
 }

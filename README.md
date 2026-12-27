@@ -24,7 +24,7 @@ The gallery shows the pictures in `~/Pictures/Wallpapers`, or in another folder 
 
 To use a picture's colours and keep your wallpaper, right-click it and choose *Take only the colours*.
 
-The wallpaper changes on every Space. macOS has no public way to do that, so Tavolozza edits the system's list of wallpapers, and your desktop may blink once. The list from before the last change is kept as `wallpapers-before.plist` in its data folder. Switch off *Change the wallpaper on every Space* to change only the one in view. This was tested with one display.
+The wallpaper changes on every Space. macOS has no public way to do that, so Tavolozza edits the system's list of wallpapers, and your desktop may blink once. The list from before the last change is kept as `wallpapers-before.plist` in its data folder. Switch off *Change the wallpaper on every Space* to change only the one in view. This was tested with one display. If you come from one of Apple's moving wallpapers, other Spaces may keep it: that case is untested.
 
 ## Programs
 
