@@ -8,7 +8,7 @@
 
 **Choose a wallpaper, and your terminal and editor take its colours.**
 
-Native Swift, for macOS 26 and later on Apple silicon.
+Native Swift, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
 
 <img src="docs/images/app-great-wave.webp" width="720" alt="The window with The Great Wave: its colours, plain colours, a gallery of wallpapers and a switch for each program">
 
@@ -64,6 +64,8 @@ Moving wallpapers have no single set of colours. Choose a still picture or a pla
 
     brew install xcodegen
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
+
+For Windows, see [Tavolozza for Windows](docs/windows.md).
 
 ## For your own scripts and apps
 

@@ -1,0 +1,60 @@
+{
+  "dark" : {
+    "accent" : "#75c0c2",
+    "ansi" : [
+      "#284851",
+      "#d89f89",
+      "#83bd9f",
+      "#caa878",
+      "#92afde",
+      "#c79ec8",
+      "#72bdc0",
+      "#a4bcc3",
+      "#68868f",
+      "#f3b8a2",
+      "#9cd7b8",
+      "#e5c191",
+      "#abc9f9",
+      "#e1b7e3",
+      "#8bd7d9",
+      "#e0eef2"
+    ],
+    "background" : "#002028",
+    "border" : "#284851",
+    "muted" : "#68868f",
+    "onAccent" : "#002028",
+    "subtext" : "#a4bcc3",
+    "surface" : "#0c2c35",
+    "text" : "#e0eef2"
+  },
+  "light" : {
+    "accent" : "#287678",
+    "ansi" : [
+      "#192423",
+      "#8b5744",
+      "#3b7358",
+      "#7f6032",
+      "#4d6791",
+      "#7c577e",
+      "#237376",
+      "#415854",
+      "#688883",
+      "#754431",
+      "#265f45",
+      "#6b4c1d",
+      "#3a537c",
+      "#674469",
+      "#005f62",
+      "#b5dad4"
+    ],
+    "background" : "#ebf8f5",
+    "border" : "#b5dad4",
+    "muted" : "#688883",
+    "onAccent" : "#ebf8f5",
+    "subtext" : "#415854",
+    "surface" : "#dceeeb",
+    "text" : "#192423"
+  },
+  "name" : "Lagoon",
+  "version" : 1
+}

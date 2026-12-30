@@ -4,6 +4,8 @@ Tavolozza keeps the current theme in `~/Library/Application Support/Tavolozza/pa
 
 After each change it posts the distributed notification `app.tavolozza.palette`, which carries no data. Read the file again when it arrives.
 
+On Windows the file is `%APPDATA%\Tavolozza\palette.json`, and the message is a broadcast window message: register the name `app.tavolozza.palette` with `RegisterWindowMessage`.
+
 | Key | Holds |
 |---|---|
 | `version` | `1`. A change that breaks readers raises it. |
