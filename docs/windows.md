@@ -2,9 +2,9 @@
 
 The Windows version, in beta. It needs Windows 11.
 
-**What has been tested:** GitHub's Windows machine (Windows Server 2025, one display at 100%) builds it on every change and tries it on the desktop. It clicks a wallpaper and a plain colour and compares the pixels of the desktop with them, checks that `palette.json` has the Mac's colours, reads the files it writes for each program, and undoes everything: the old picture, a plain background, a slide show, and Windows Terminal's settings, byte by byte. More than 200 sets of colours give exactly the theme that the Mac's own code gives.
+**What has been tested:** GitHub's Windows machine (Windows Server 2025, one display at 100%) builds it on every change and tries it on the desktop. It clicks a wallpaper and a plain colour and compares the pixels of the desktop with them, checks that `palette.json` has the Mac's colours, reads the files it writes for each program, sees an open Windows Terminal take the background at once, and undoes everything: the old picture, a plain background, a slide show, and Windows Terminal's settings, byte by byte. More than 200 sets of colours give exactly the theme that the Mac's own code gives.
 
-**What hasn't:** nobody has used it on a real PC. The programs themselves were not installed there, so nobody has seen their windows take the colours. Several displays, scaling above 100%, several virtual desktops, HEIC and AVIF pictures, and the Arm build are untested.
+**What hasn't:** nobody has used it on a real PC. Of the programs, only Windows Terminal was there: nobody has seen WezTerm, Alacritty, Warp, fzf, VS Code or Cursor take the colours. Several displays, scaling above 100%, several virtual desktops, HEIC and AVIF pictures, and the Arm build are untested.
 
 ## Install
 

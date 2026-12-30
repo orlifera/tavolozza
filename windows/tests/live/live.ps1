@@ -41,13 +41,13 @@ public static class Desk {
 }
 '@
 $Pictures = "$Root\Tests\Screens\pictures"; $Mac = "$Root/windows/tests/Core.Tests/fixtures"
-$P = $Pictures.Replace('\', '\\')
+$Json = $Pictures.Replace('\', '\\')
 
 # ---- what it looks like
-Snapshot 'window-dark' "{`"appearance`":`"dark`",`"picture`":`"$P\\Ember.png`",`"folder`":`"$P`"}"
-Snapshot 'window-light' "{`"appearance`":`"light`",`"picture`":`"$P\\Lagoon.png`",`"folder`":`"$P`",`"targets`":[`"alacritty`",`"terminal`"],`"colours`":[`"#8a4f7d`"]}"
+Snapshot 'window-dark' "{`"appearance`":`"dark`",`"picture`":`"$Json\\Ember.png`",`"folder`":`"$Json`"}"
+Snapshot 'window-light' "{`"appearance`":`"light`",`"picture`":`"$Json\\Lagoon.png`",`"folder`":`"$Json`",`"targets`":[`"alacritty`",`"terminal`"],`"colours`":[`"#8a4f7d`"]}"
 [IO.File]::WriteAllText("$Out/broken.png", 'not a picture')
-Snapshot 'window-unreadable' "{`"appearance`":`"dark`",`"picture`":`"$("$Out/broken.png".Replace('\', '/'))`",`"folder`":`"$P`"}"
+Snapshot 'window-unreadable' "{`"appearance`":`"dark`",`"picture`":`"$("$Out/broken.png".Replace('\', '/'))`",`"folder`":`"$Json`"}"
 
 # ---- the same colours as on the Mac
 function Far($a, $b) { $m = 0; foreach ($i in 1, 3, 5) { $m = [math]::Max($m, [math]::Abs([Convert]::ToInt32($a.Substring($i, 2), 16) - [Convert]::ToInt32($b.Substring($i, 2), 16))) }; return $m }
@@ -61,7 +61,7 @@ $r = Command palette "$Out/broken.png"; Check 'a broken picture is an error' ($r
 
 # ---- on the real desktop, with the real folders of this user
 $Data = "$env:APPDATA\Tavolozza"; $Shell = New-Object -ComObject Shell.Application
-$mine = "$Out\mine.png"; $b = New-Object System.Drawing.Bitmap 800, 500; $g = [System.Drawing.Graphics]::FromImage($b); $g.Clear([System.Drawing.Color]::FromArgb(40, 90, 160)); $g.FillRectangle([System.Drawing.Brushes]::Orange, 0, 0, 200, 500); $g.Dispose(); $b.Save($mine); $b.Dispose()
+$mine = [IO.Path]::GetFullPath("$Out\mine.png"); $b = New-Object System.Drawing.Bitmap 800, 500; $g = [System.Drawing.Graphics]::FromImage($b); $g.Clear([System.Drawing.Color]::FromArgb(40, 90, 160)); $g.FillRectangle([System.Drawing.Brushes]::Orange, 0, 0, 200, 500); $g.Dispose(); $b.Save($mine); $b.Dispose()
 [Desk]::Set(0x305070, 3); [Desk]::Choose($mine); Start-Sleep 2 # Fit, with borders in the colour 70 50 30
 $terminal = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"; New-Item -ItemType Directory -Force (Split-Path $terminal) | Out-Null
 $settings = "// My settings`r`n{`r`n    `"profiles`":`r`n    {`r`n        `"defaults`": { `"colorScheme`": `"Campbell`", `"opacity`": 90 }, // for all`r`n        `"list`": [ { `"name`": `"PowerShell`" }, ]`r`n    },`r`n    /* mine */`r`n    `"schemes`": [],`r`n}`r`n"
@@ -72,7 +72,7 @@ Check 'the sample settings stay as they are' ([IO.File]::ReadAllText($terminal) 
 $loose = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"; New-Item -ItemType Directory -Force (Split-Path $loose) | Out-Null; [IO.File]::WriteAllText($loose, '{}')
 New-Item -ItemType Directory -Force "$env:APPDATA\warp\Warp\data\themes" | Out-Null; [IO.File]::WriteAllText("$env:APPDATA\warp\Warp\data\themes\tavolozza.yaml", 'someone else')
 
-New-Item -ItemType Directory -Force $Data | Out-Null; [IO.File]::WriteAllText("$Data\state.json", "{`"folder`":`"$P`",`"appearance`":`"dark`"}")
+New-Item -ItemType Directory -Force $Data | Out-Null; [IO.File]::WriteAllText("$Data\state.json", "{`"folder`":`"$Json`",`"appearance`":`"dark`"}")
 $app = Start-Process $Exe -PassThru; $script:Started += $app
 $A = [System.Windows.Automation.AutomationElement]; $Tree = [System.Windows.Automation.TreeScope]
 function Window { [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Tavolozza' -and [Win]::OnScreen($_, 400) } | Select-Object -First 1 }
@@ -82,7 +82,9 @@ function Open { $q = Start-Process $Exe -PassThru; $q.WaitForExit(15000) | Out-N
 function Press($name) { Front (Window); $x, $y = Spot $name; [Win]::Click($x, $y); Start-Sleep -Milliseconds 900 }
 function Palette { Get-Content -Raw "$Data\palette.json" | ConvertFrom-Json }
 function WaitPalette($name) { Until 12 { try { (Palette).name -eq $name } catch { $false } } | Out-Null; Start-Sleep 1 }
-function Bare($name) { $Shell.MinimizeAll(); Start-Sleep 2; [Win]::SetCursorPos(1000, 500) | Out-Null; $p = Picture $name; return $p }
+# Windows itself can show a message about its paging file on this machine.
+function CloseNotices { foreach ($h in [Win]::Of(0)) { if ([Win]::Title($h) -eq 'System Properties') { Front $h; [Win]::Keys(0x0D); Start-Sleep 1 } } }
+function Bare($name) { CloseNotices; $Shell.MinimizeAll(); Start-Sleep 2; [Win]::SetCursorPos(1000, 500) | Out-Null; $p = Picture $name; return $p }
 function Same($p, $x, $y, $r, $g, $b, $slack = 8) { $c = $p.GetPixel($x, $y); return [math]::Abs($c.R - $r) -le $slack -and [math]::Abs($c.G - $g) -le $slack -and [math]::Abs($c.B - $b) -le $slack }
 # The picture fitted to the width of the screen, compared at points away from the icons and from the taskbar.
 function Fitted($p, $file) {
@@ -103,6 +105,8 @@ $t = Palette; $d = Distance $t (Get-Content -Raw "$Mac/mac-lagoon.json" | Conver
 $p = Bare 'desktop-lagoon'; $f = Fitted $p "$Pictures\Lagoon.png"; Check "the picture is on the desktop: $f points" (Enough $f); Check 'and the border has the old colour' (Same $p 600 25 0x70 0x50 0x30) $p.GetPixel(600, 25)
 
 Open; foreach ($n in 'Windows Terminal', 'WezTerm', 'Alacritty', 'Warp', 'fzf in PowerShell') { Press $n }; Start-Sleep 1; Picture 'programs-on' | Out-Null
+Press 'Copy settings'; Check 'the settings for VS Code are on the clipboard' ((Get-Clipboard -Raw) -match '^"workbench.colorCustomizations": \{' -and (Get-Clipboard -Raw).Contains((Palette).dark.accent))
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Press 'Open when I sign in'; $v = (Get-ItemProperty $run -ErrorAction Ignore).Tavolozza; Press 'Open when I sign in'; Check 'opens when I sign in, and no longer' ($v -and $v.Trim('"') -eq (Get-Item $Exe).FullName -and -not (Get-ItemProperty $run -ErrorAction Ignore).Tavolozza) $v
 $t = Palette; $now = Get-Content -Raw $terminal; $j = $now | ConvertFrom-Json
 Check 'Windows Terminal: the scheme is there and chosen' ($j.profiles.defaults.colorScheme -eq 'Tavolozza' -and $j.schemes[0].name -eq 'Tavolozza' -and $j.schemes[0].background -eq $t.dark.background -and $j.schemes[0].brightWhite -eq $t.dark.ansi[15] -and $j.profiles.defaults.opacity -ge 90) $now
 Check 'Windows Terminal: comments stay' (@($notes).Count -ge 3 -and -not ($notes | Where-Object { -not $now.Contains($_) }) -and $now.StartsWith('// My settings')) $now
@@ -157,7 +161,7 @@ Check 'and the files are gone' (-not ($files.Values | Where-Object { Test-Path $
 $Shell.MinimizeAll(); Start-Sleep 3; $app.Refresh(); $c = $app.TotalProcessorTime.TotalSeconds; Start-Sleep 20; $app.Refresh(); $c = $app.TotalProcessorTime.TotalSeconds - $c; Check "at rest it uses no processor to speak of: $([math]::Round($c / 0.2, 2))%" ($c -lt 0.3)
 StopApp $app; Copy-Item "$Data\log.txt" "$Out/real-log.txt"
 
-$app2 = StartApp 'tray' "{`"picture`":`"$P\\Moss.png`"}" @{ TAVOLOZZA_SHOW = '1' }; Start-Sleep 4; TrayPicture $app2 'tray'; $before = [Desk]::Paper(); StopApp $app2
+$app2 = StartApp 'tray' "{`"picture`":`"$Json\\Moss.png`"}" @{ TAVOLOZZA_SHOW = '1' }; Start-Sleep 4; TrayPicture $app2 'tray'; $before = [Desk]::Paper(); StopApp $app2
 Check 'a copy for tests writes only in its own folder' ((Test-Path "$($app2.Data)/palette.json") -and [Desk]::Paper() -eq $before)
 LikeAPerson
 Finish

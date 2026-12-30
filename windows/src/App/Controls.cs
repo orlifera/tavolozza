@@ -33,7 +33,7 @@ sealed class Paint(Scheme s)
     T Dress<T>(T b, string name, double radius) where T : ButtonBase
     {
         b.Template = Shape(typeof(T), radius); b.FocusVisualStyle = null; b.BorderThickness = default; b.Foreground = Brush(S.Text); b.Background = Brushes.Transparent; b.Padding = default; b.MinHeight = 0; b.MinWidth = 0;
-        b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.VerticalContentAlignment = VerticalAlignment.Stretch; AutomationProperties.SetName(b, name); b.Uid = name; return b;
+        b.HorizontalAlignment = HorizontalAlignment.Stretch; b.VerticalAlignment = VerticalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.VerticalContentAlignment = VerticalAlignment.Stretch; AutomationProperties.SetName(b, name); b.Uid = name; return b;
     }
     /// A button that shows only its content.
     public Button Bare(UIElement content, string name, Action a, double radius = 0) { var b = Dress(new Button { Content = content }, name, radius); b.Click += (_, _) => a(); return b; }
