@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -115,7 +114,7 @@ static class MainWindow
         var plain = Ui.Between(look.Text("Plain colours", 14, bold: true), look.Text("Your own colour", 13), pick, look.Button("Use it", () => { var k = draft; Store.Update(s => Plain.Offered.Contains(k.Rgb) || s.Colours.Contains(k.Hex) ? s : s with { Colours = [.. s.Colours, k.Hex] }); Engine.Use(k); }));
         var spots = new UniformGrid { Columns = 12, Margin = new(-3, 0, -3, 0) }; foreach (var c in Plain.Offered) spots.Children.Add(Spot(new(c), false)); foreach (var c in Store.State.Colours) if (Ink.Parse(c) is { } i) spots.Children.Add(Spot(i, true));
         var choose = look.Button("Choose folder…", () => { var d = new Microsoft.Win32.OpenFolderDialog { Title = "The folder with your wallpapers" }; if (d.ShowDialog(window) == true) Store.Update(s => s with { Folder = d.FolderName }); }); choose.ToolTip = Gallery.Folder;
-        var add = look.Button("Add pictures…", () => { var d = new Microsoft.Win32.OpenFileDialog { Filter = Shelf.Filter, Multiselect = true }; if (d.ShowDialog(window) == true) Store.Update(s => s.Add(d.FileNames)); });
+        var add = look.Button("Add pictures…", () => { var d = new Microsoft.Win32.OpenFileDialog { RestoreDirectory = true, Filter = Shelf.Filter, Multiselect = true }; if (d.ShowDialog(window) == true) Store.Update(s => s.Add(d.FileNames)); });
         var head = Ui.Between(look.Text(Engine.Working ? "Wallpapers  (changing…)" : "Wallpapers", 14, bold: true), add, choose);
         var grid = new UniformGrid { Columns = 3, Margin = new(-7, -4, -7, 0), VerticalAlignment = VerticalAlignment.Top };
         foreach (var f in Gallery.Pictures) { var b = new Border { Child = Tile(f), Margin = new(4, 4, 4, 8) }; tiles[f] = b; grid.Children.Add(b); }
@@ -146,13 +145,13 @@ static class MainWindow
         else strip.Children.Add(new Border { Background = Paint.Brush(S.Border), CornerRadius = new(0, 0, 8, 8) });
         var label = look.Text(name, 13); label.TextWrapping = TextWrapping.NoWrap; label.TextTrimming = TextTrimming.CharacterEllipsis; label.Margin = new(5, 0, 5, 3);
         var b = look.Bare(Ui.Column(6, Ring(Ui.Column(0, picture, strip), on, 11), label), $"Wallpaper {name}", () => Engine.Use(file), 11); b.IsEnabled = !bad; b.VerticalAlignment = VerticalAlignment.Top; if (on) AutomationProperties.SetItemStatus(b, "In use");
-        var items = new List<(string, Action)> { ("Take only the colours", () => Store.Update(s => s with { Picture = file })), ("Show in Explorer", () => Process.Start("explorer.exe", $"/select,\"{file}\"")) };
+        var items = new List<(string, Action)> { ("Take only the colours", () => Store.Update(s => s with { Picture = file })), ("Show in Explorer", () => Host.Reveal(file)) };
         if (Store.State.Added.Contains(file)) items.Add(("Remove from this list", () => Store.Update(s => s with { Added = s.Added.Where(x => x != file).ToList() })));
         b.ContextMenu = Menu([.. items]); return b;
     }
     static void ChoosePicture()
     {
-        var d = new Microsoft.Win32.OpenFileDialog { Filter = Shelf.Filter, Title = "Take only the colours. Your wallpaper stays as it is" }; if (d.ShowDialog(window) == true) Store.Update(s => s with { Picture = d.FileName });
+        var d = new Microsoft.Win32.OpenFileDialog { RestoreDirectory = true, Filter = Shelf.Filter, Title = "Take only the colours. Your wallpaper stays as it is" }; if (d.ShowDialog(window) == true) Store.Update(s => s with { Picture = d.FileName });
     }
 
     // MARK: the right side

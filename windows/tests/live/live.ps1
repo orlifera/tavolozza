@@ -35,9 +35,11 @@ public static class Desk {
   public static bool Heard(string name, int seconds) { uint id = RegisterWindowMessageW(name); Msg m; bool yes = false; for (int i = 0; i < seconds * 20 && !yes; i++) { yes = PeekMessageW(out m, ear, id, id, 1); Thread.Sleep(50); } DestroyWindow(ear); return yes; }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r);
   public static void ThemeChanged() { IntPtr r; SendMessageTimeoutW((IntPtr)0xffff, 0x1a, IntPtr.Zero, "ImmersiveColorSet", 2, 2000, out r); }
-  public static void RightClick(int x, int y) { Win.SetCursorPos(x, y); Thread.Sleep(80); Win.mouse_event(8, 0, 0, 0, UIntPtr.Zero); Win.mouse_event(16, 0, 0, 0, UIntPtr.Zero); }
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+  public static void RightClick(int x, int y) { SetCursorPos(x, y); Thread.Sleep(80); mouse_event(8, 0, 0, 0, UIntPtr.Zero); mouse_event(16, 0, 0, 0, UIntPtr.Zero); }
 }
-'@ -ReferencedAssemblies ([Win].Assembly.Location), System.Runtime.InteropServices, System.Threading.Thread -ErrorAction Stop
+'@
 $Pictures = "$Root\Tests\Screens\pictures"; $Mac = "$Root/windows/tests/Core.Tests/fixtures"
 $P = $Pictures.Replace('\', '\\')
 
