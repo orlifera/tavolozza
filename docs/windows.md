@@ -29,7 +29,7 @@ Switch one on in the window. Windows Terminal needs nothing else. For the others
 
 A file with one of these names that Tavolozza did not write is left alone, and switching a program off removes the file.
 
-**Windows Terminal** is the only program whose own settings are edited, because it has no other way to choose a scheme. Only the scheme and the choice change: comments and layout stay. The file from before is kept in `%APPDATA%\Tavolozza\Before`, and switching off puts it back. If you changed the settings in the meantime, only Tavolozza's part is taken out. If you choose another scheme there, your choice stays. A profile with a colour scheme of its own keeps it. The versions from the Store, the Preview and the one without the Store all work the same way.
+**Windows Terminal** is the only program whose own settings are edited, because it has no other way to choose a scheme. Only the scheme and the choice change: comments and layout stay. Windows Terminal itself may drop comments when it rewrites the file, for instance to add a profile. The file from before is kept in `%APPDATA%\Tavolozza\Before`, and switching off puts it back. If you changed the settings in the meantime, only Tavolozza's part is taken out. If you choose another scheme there, your choice stays. A profile with a colour scheme of its own keeps it. The versions from the Store, the Preview and the one without the Store all work the same way.
 
 ## The wallpaper
 
