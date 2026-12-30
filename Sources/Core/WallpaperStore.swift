@@ -45,14 +45,13 @@ enum WallpaperStore {
     /// Waits until the system has recorded `picture`, which was just set, then spreads it. The store from before is kept in `backup`.
     static func spread(_ picture: String, store: URL = file, backup: URL, wait: TimeInterval = 6) throws -> Int {
         let end = Date.now.addingTimeInterval(wait)
-        while true {
-            if var s = read(store), let n = spread(picture, in: &s) {
-                guard n > 0 else { return 0 }
-                try Data(contentsOf: store).write(to: backup, options: .atomic)
-                try PropertyListSerialization.data(fromPropertyList: s, format: .binary, options: 0).write(to: store, options: .atomic); return n
-            }
+        var s = read(store) ?? [:], changed = spread(picture, in: &s)
+        while changed == nil {
             if Date.now > end { throw CocoaError(.fileReadUnknown, userInfo: [NSLocalizedDescriptionKey: "The wallpaper changed on this Space, but macOS did not let Tavolozza change the others."]) }
-            Thread.sleep(forTimeInterval: 0.15)
+            Thread.sleep(forTimeInterval: 0.15); s = read(store) ?? [:]; changed = spread(picture, in: &s)
         }
+        guard let n = changed, n > 0 else { return 0 }
+        try Data(contentsOf: store).write(to: backup, options: .atomic)
+        try PropertyListSerialization.data(fromPropertyList: s, format: .binary, options: 0).write(to: store, options: .atomic); return n
     }
 }

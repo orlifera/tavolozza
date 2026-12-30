@@ -109,4 +109,27 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: file.appendingPathExtension("damaged"), encoding: .utf8), "oops"); XCTAssertTrue(Store(folder: d).state.accent)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int, 0o600)
     }
+    func testAnEmptySettingsFileKeepsEveryDefault() throws { XCTAssertEqual(try JSONDecoder().decode(AppState.self, from: Data("{}".utf8)), AppState()) }
+    func testAPictureWithoutPixelsStillGivesAReadableTheme() {
+        let t = Theme(name: "t", swatches: []); for s in [t.dark, t.light] { XCTAssertGreaterThanOrEqual(s.text.contrast(s.background), 7); XCTAssertGreaterThanOrEqual(s.accent.contrast(s.background), 4.5) }
+    }
+    func testErrorsNameTheFile() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }; try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let bad = d.appendingPathComponent("broken.png"); try Data("no".utf8).write(to: bad)
+        XCTAssertThrowsError(try Extractor.swatches(of: bad)) { XCTAssertEqual($0.localizedDescription, "Could not read broken.png as a picture") }
+        let t = Target.all[0], u = d.appendingPathComponent(t.path); try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try Data("mine".utf8).write(to: u)
+        XCTAssertThrowsError(try t.write(theme(samples[0]).dark, home: d)) { XCTAssertTrue($0.localizedDescription.hasPrefix("~/" + t.path)) }
+    }
+    func testSpreadReplacesPlainColoursAndKeepsWhatItDoesNotKnow() throws {
+        var s: [String: Any] = ["Displays": ["d": ["Desktop": try entry("/w/new.png")], "odd": 7], "Spaces": ["1": ["Default": ["Desktop": ["Content": ["Shuffle": "none"]]]], "2": ["Default": ["Desktop": ["Content": ["Choices": [["Configuration": ["type": "color"]]]]]]], "odd": "x"]]
+        XCTAssertEqual(WallpaperStore.spread("/w/new.png", in: &s), 2)
+        var all: [String?] = []; WallpaperStore.walk(&s) { all.append(WallpaperStore.path($0)); return nil }; XCTAssertEqual(all, ["/w/new.png", "/w/new.png", "/w/new.png"])
+        XCTAssertEqual((s["Displays"] as? [String: Any])?["odd"] as? Int, 7); XCTAssertEqual((s["Spaces"] as? [String: Any])?["odd"] as? String, "x")
+    }
+    func testSpreadWaitsForTheSystem() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }; try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let file = d.appendingPathComponent("Index.plist"), raw = try PropertyListSerialization.data(fromPropertyList: ["Displays": ["a": ["Desktop": try entry("/w/new.png")], "b": ["Desktop": try entry("/w/old.png")]]], format: .binary, options: 0)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { try? raw.write(to: file, options: .atomic) }
+        XCTAssertEqual(try WallpaperStore.spread("/w/new.png", store: file, backup: d.appendingPathComponent("before.plist"), wait: 20), 1)
+    }
 }
