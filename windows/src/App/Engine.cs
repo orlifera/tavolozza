@@ -46,7 +46,7 @@ sealed class Engine
     public void Start()
     {
         dark = Dark; Check();
-        store.Changed += () => { Check(); Apply(); Updated?.Invoke(); };
+        store.Changed += () => { dark = Dark; Check(); Apply(); Updated?.Invoke(); };
         // Spotlight and slide shows change the picture without telling anyone.
         Host.Every(15, () => Check());
         Messages.Watch((IntPtr h, int m, IntPtr w, IntPtr l, ref bool handled) => { if (m == Native.WM_SETTINGCHANGE) Soon(); return IntPtr.Zero; });

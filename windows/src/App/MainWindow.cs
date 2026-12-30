@@ -73,7 +73,7 @@ static class MainWindow
     static FrameworkElement Welcome()
     {
         var a = look.Text("Choose a wallpaper", 24, bold: true); var b = look.Text(Engine.Problem ?? "Reading your wallpaper…", faint: true); b.TextAlignment = TextAlignment.Center; b.MaxWidth = 520; a.HorizontalAlignment = HorizontalAlignment.Center;
-        var p = Ui.Column(10, a, b, look.Button("Take only the colours of a picture…", ChoosePicture)); p.VerticalAlignment = VerticalAlignment.Center; p.HorizontalAlignment = HorizontalAlignment.Center;
+        var c = look.Button("Take only the colours of a picture…", ChoosePicture); c.HorizontalAlignment = HorizontalAlignment.Center; var p = Ui.Column(10, a, b, c); p.VerticalAlignment = VerticalAlignment.Center; p.HorizontalAlignment = HorizontalAlignment.Center;
         return new Border { Height = 200, Background = Paint.Brush(S.Surface), Child = p };
     }
 
@@ -98,7 +98,7 @@ static class MainWindow
     {
         var a = S.Ansi; Run T(string s, Ink i) => new(s) { Foreground = Paint.Brush(i) };
         TextBlock Line(params Run[] r) { var t = new TextBlock { FontFamily = new("Cascadia Mono, Consolas, Segoe UI Symbol"), FontSize = 12 }; t.Inlines.AddRange(r); return t; }
-        return Ui.Column(5, Line(T(@"~\projects\tavolozza", a[4]), T(" main", a[5])), Line(T("❯", S.Accent), T(" git status --short", S.Text)), Line(T(" M", a[3]), T(" src/Core/Theme.cs", S.Text)), Line(T("??", a[1]), T(" docs/images/", S.Text)), Line(T("√", a[2]), T(" Every colour can be read ", S.Text), T("(0.18 s)", S.Muted)));
+        return Ui.Column(5, Line(T(@"~\projects\tavolozza", a[4]), T(" main", a[5])), Line(T("❯", S.Accent), T(" git status --short", S.Text)), Line(T(" M", a[3]), T(" src/Core/Theme.cs", S.Text)), Line(T("??", a[1]), T(" docs/images/", S.Text)), Line(T("✔", a[2]), T(" Every colour can be read ", S.Text), T("(0.18 s)", S.Muted)));
     }
 
     // MARK: the gallery and the plain colours. A click changes the wallpaper, and the colours follow

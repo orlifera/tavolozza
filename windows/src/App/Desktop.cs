@@ -59,11 +59,14 @@ static class Desktop
         if (display != null && Displays(w).All(d => d.Id != display)) display = null;
         uint back = colour is { } c ? (uint)(c.B << 16 | c.G << 8 | c.R) : old.Colour; if (back != now.Colour) w.SetBackgroundColor(back);
         w.SetWallpaper(display, file);
-        var after = Read(w);
         // On the other displays nothing changed: only what we put there, now or before, is ours.
-        var ours = after.Walls.Where(x => display == null || x.Id == display || last?.Ours.Walls.Any(o => o.Id == x.Id && o.Path == x.Path) == true).ToList();
-        new Before { Old = old, Ours = after with { Walls = ours, Slides = null } }.Save(data);
+        var ours = now.Walls.Where(x => display == null || x.Id == display).Select(x => new Wall(x.Id, file)).ToList(); ours.AddRange(last?.Ours.Walls.Where(o => ours.All(x => x.Id != o.Id)) ?? []);
+        new Before { Old = old, Ours = new Look { Colour = back, Walls = ours } }.Save(data);
+        Settle(w, l => l.Walls.All(x => (display != null && x.Id != display) || Same(x.Path, file)));
     }
+    static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    /// Windows says yes at once and changes the wallpaper a little later.
+    static void Settle(Native.IDesktopWallpaper w, Func<Look, bool> done) { for (int i = 0; i < 80 && !done(Read(w)); i++) System.Threading.Thread.Sleep(50); }
     /// Copies the pictures, because Windows deletes some of them, such as those of Spotlight.
     static Look Keep(Look l, string data)
     {
@@ -93,6 +96,7 @@ static class Desktop
             if (walls.Count == 0) throw new Trouble("Your wallpaper from before is no longer there.");
             if (walls.All(x => x.File == walls[0].File)) { if (walls[0].File == "") Clear(); else w.SetWallpaper(null, walls[0].File!); }
             else foreach (var (id, file) in walls) try { w.SetWallpaper(id, file!); } catch (Exception e) when (e is COMException or ArgumentException) { Host.Log($"{id}: {e.Message}"); } // that display may be gone
+            Settle(w, l => l.Walls.All(x => walls.All(o => o.Id != x.Id || Same(o.File!, x.Path))));
         }
         Before.Forget(data);
     }

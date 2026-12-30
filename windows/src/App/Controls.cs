@@ -33,13 +33,13 @@ sealed class Paint(Scheme s)
     T Dress<T>(T b, string name, double radius) where T : ButtonBase
     {
         b.Template = Shape(typeof(T), radius); b.FocusVisualStyle = null; b.BorderThickness = default; b.Foreground = Brush(S.Text); b.Background = Brushes.Transparent; b.Padding = default; b.MinHeight = 0; b.MinWidth = 0;
-        b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.VerticalContentAlignment = VerticalAlignment.Stretch; AutomationProperties.SetName(b, name); b.Uid = name; return b;
+        b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.VerticalContentAlignment = VerticalAlignment.Stretch; AutomationProperties.SetName(b, name); b.Uid = name; return b;
     }
     /// A button that shows only its content.
     public Button Bare(UIElement content, string name, Action a, double radius = 0) { var b = Dress(new Button { Content = content }, name, radius); b.Click += (_, _) => a(); return b; }
     public Button Button(string title, Action a, double size = 13)
     {
-        var b = Dress(new Button { Content = Text(title, size) }, title, 6); b.Background = Brush(S.Text, 0.14); b.Padding = new Thickness(11, 4, 11, 5); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalAlignment = VerticalAlignment.Center; b.Click += (_, _) => a(); return b;
+        var b = Dress(new Button { Content = Text(title, size) }, title, 6); b.HorizontalAlignment = HorizontalAlignment.Left; b.Background = Brush(S.Text, 0.14); b.Padding = new Thickness(11, 4, 11, 5); b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalAlignment = VerticalAlignment.Center; b.Click += (_, _) => a(); return b;
     }
     public Button Copy(string title, string text)
     {

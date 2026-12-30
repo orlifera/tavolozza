@@ -65,7 +65,11 @@ $mine = "$Out\mine.png"; $b = New-Object System.Drawing.Bitmap 800, 500; $g = [S
 [Desk]::Set(0x305070, 3); [Desk]::Choose($mine); Start-Sleep 2 # Fit, with borders in the colour 70 50 30
 $terminal = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"; New-Item -ItemType Directory -Force (Split-Path $terminal) | Out-Null
 $settings = "// My settings`r`n{`r`n    `"profiles`":`r`n    {`r`n        `"defaults`": { `"colorScheme`": `"Campbell`", `"opacity`": 90 }, // for all`r`n        `"list`": [ { `"name`": `"PowerShell`" }, ]`r`n    },`r`n    /* mine */`r`n    `"schemes`": [],`r`n}`r`n"
-[IO.File]::WriteAllText($terminal, $settings); $loose = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"; New-Item -ItemType Directory -Force (Split-Path $loose) | Out-Null; [IO.File]::WriteAllText($loose, '{}')
+[IO.File]::WriteAllText($terminal, $settings)
+# This machine has a real Windows Terminal open. It adds its own profiles to a file that has none and writes it again: comments go into what it made of it.
+Start-Sleep 5; $real = [IO.File]::ReadAllText($terminal); if ($real -ne $settings) { $settings = $real.Replace('"profiles":', "/* mine */`r`n    `"profiles`": // for all").Replace("`"opacity`": 90", '"opacity": 100 /* solid */').Insert(0, "// My settings`r`n"); [IO.File]::WriteAllText($terminal, $settings); Start-Sleep 5 }
+Check 'the sample settings stay as they are' ([IO.File]::ReadAllText($terminal) -ceq $settings); [IO.File]::WriteAllText("$Out/terminal-before.json", $settings); $notes = [regex]::Matches($settings, '//[^\r\n"]*|/\*.*?\*/').Value | Where-Object { $_ -match 'My settings|for all|mine|solid' }
+$loose = "$env:LOCALAPPDATA\Microsoft\Windows Terminal\settings.json"; New-Item -ItemType Directory -Force (Split-Path $loose) | Out-Null; [IO.File]::WriteAllText($loose, '{}')
 New-Item -ItemType Directory -Force "$env:APPDATA\warp\Warp\data\themes" | Out-Null; [IO.File]::WriteAllText("$env:APPDATA\warp\Warp\data\themes\tavolozza.yaml", 'someone else')
 
 New-Item -ItemType Directory -Force $Data | Out-Null; [IO.File]::WriteAllText("$Data\state.json", "{`"folder`":`"$P`",`"appearance`":`"dark`"}")
@@ -73,10 +77,11 @@ $app = Start-Process $Exe -PassThru; $script:Started += $app
 $A = [System.Windows.Automation.AutomationElement]; $Tree = [System.Windows.Automation.TreeScope]
 function Window { [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Tavolozza' -and [Win]::OnScreen($_, 400) } | Select-Object -First 1 }
 function Named($name) { $w = Window; if ($w) { $A::FromHandle($w).FindFirst($Tree::Descendants, [System.Windows.Automation.PropertyCondition]::new($A::NameProperty, $name)) } }
-function Spot($name) { $e = Named $name; if (-not $e) { throw "nothing called '$name' in the window" }; $r = $e.Current.BoundingRectangle; return [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2) }
+function Spot($name) { $e = Named $name; if (-not $e) { Picture "missing" | Out-Null; Copy-Item "$Data\log.txt" "$Out/real-log.txt"; throw "nothing called '$name' in the window" }; $r = $e.Current.BoundingRectangle; return [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2) }
 function Open { $q = Start-Process $Exe -PassThru; $q.WaitForExit(15000) | Out-Null; $h = $null; Until 10 { [bool](Window) } | Out-Null; Start-Sleep -Milliseconds 700 }
 function Press($name) { Front (Window); $x, $y = Spot $name; [Win]::Click($x, $y); Start-Sleep -Milliseconds 900 }
 function Palette { Get-Content -Raw "$Data\palette.json" | ConvertFrom-Json }
+function WaitPalette($name) { Until 12 { try { (Palette).name -eq $name } catch { $false } } | Out-Null; Start-Sleep 1 }
 function Bare($name) { $Shell.MinimizeAll(); Start-Sleep 2; [Win]::SetCursorPos(1000, 500) | Out-Null; $p = Picture $name; return $p }
 function Same($p, $x, $y, $r, $g, $b, $slack = 8) { $c = $p.GetPixel($x, $y); return [math]::Abs($c.R - $r) -le $slack -and [math]::Abs($c.G - $g) -le $slack -and [math]::Abs($c.B - $b) -le $slack }
 # The picture fitted to the width of the screen, compared at points away from the icons and from the taskbar.
@@ -91,7 +96,7 @@ Picture 'first-start' | Out-Null; Check 'it starts from the wallpaper in use' ((
 $p = Bare 'desktop-before'; Check 'the test sees the wallpaper of before' (Enough (Fitted $p $mine)) (Fitted $p $mine)
 
 Open; [Desk]::Listen(); $x, $y = Spot 'Wallpaper Lagoon'; [Win]::Click($x, $y)
-Check 'other apps hear about the new palette' ([Desk]::Heard('app.tavolozza.palette', 20)); Start-Sleep 2; Picture 'chosen-lagoon' | Out-Null
+Check 'other apps hear about the new palette' ([Desk]::Heard('app.tavolozza.palette', 20)); WaitPalette 'Lagoon'; Picture 'chosen-lagoon' | Out-Null
 Check 'a click sets the wallpaper' ([Desk]::Paper() -eq "$Pictures\Lagoon.png") ([Desk]::Paper())
 Check 'the fit and the background colour stay' ([Desk]::Fit() -eq 3 -and [Desk]::Color() -eq 0x305070) "$([Desk]::Fit()) $([Desk]::Color())"
 $t = Palette; $d = Distance $t (Get-Content -Raw "$Mac/mac-lagoon.json" | ConvertFrom-Json); Check "palette.json follows, $d of 255 from the Mac's" ($t.name -eq 'Lagoon' -and $t.version -eq 1 -and $d -le 4) $t.name
@@ -99,8 +104,14 @@ $p = Bare 'desktop-lagoon'; $f = Fitted $p "$Pictures\Lagoon.png"; Check "the pi
 
 Open; foreach ($n in 'Windows Terminal', 'WezTerm', 'Alacritty', 'Warp', 'fzf in PowerShell') { Press $n }; Start-Sleep 1; Picture 'programs-on' | Out-Null
 $t = Palette; $now = Get-Content -Raw $terminal; $j = $now | ConvertFrom-Json
-Check 'Windows Terminal: the scheme is there and chosen' ($j.profiles.defaults.colorScheme -eq 'Tavolozza' -and $j.schemes[0].name -eq 'Tavolozza' -and $j.schemes[0].background -eq $t.dark.background -and $j.schemes[0].brightWhite -eq $t.dark.ansi[15] -and $j.profiles.defaults.opacity -eq 90) $now
-Check 'Windows Terminal: comments stay' ($now.StartsWith("// My settings`r`n{") -and $now.Contains(', "opacity": 90 }, // for all') -and $now.Contains('/* mine */') -and $now.Contains('[ { "name": "PowerShell" }, ]')) $now
+Check 'Windows Terminal: the scheme is there and chosen' ($j.profiles.defaults.colorScheme -eq 'Tavolozza' -and $j.schemes[0].name -eq 'Tavolozza' -and $j.schemes[0].background -eq $t.dark.background -and $j.schemes[0].brightWhite -eq $t.dark.ansi[15] -and $j.profiles.defaults.opacity -ge 90) $now
+Check 'Windows Terminal: comments stay' (@($notes).Count -ge 3 -and -not ($notes | Where-Object { -not $now.Contains($_) }) -and $now.StartsWith('// My settings')) $now
+$wt = [Win]::Of(0) | Where-Object { [Win]::Class($_) -eq 'CASCADIA_HOSTING_WINDOW_CLASS' } | Select-Object -First 1
+if ($wt) {
+  [Win]::ShowWindow($wt, 9) | Out-Null; Front $wt; Start-Sleep 2; $p = Picture 'terminal'; $q = New-Object Win+Rect; [Win]::GetWindowRect($wt, [ref]$q) | Out-Null; $hit = 0; $all = 0; $c = [System.Drawing.ColorTranslator]::FromHtml($t.dark.background)
+  for ($x = [math]::Max(0, $q.Left) + 40; $x -lt [math]::Min(1024, $q.Right) - 40; $x += 9) { for ($y = $q.Top + 80; $y -lt [math]::Min(700, $q.Bottom) - 40; $y += 7) { $all++; if (Same $p $x $y $c.R $c.G $c.B 3) { $hit++ } } }
+  Check "a real Windows Terminal takes the background at once: $hit of $all points" ($hit -gt $all * 0.5); [Win]::ShowWindow($wt, 6) | Out-Null; Open
+} else { '  --    no Windows Terminal window here' }
 Copy-Item $terminal "$Out/terminal-settings.json"
 Check 'Windows Terminal without the Store too' ((Get-Content -Raw $loose | ConvertFrom-Json).profiles.defaults.colorScheme -eq 'Tavolozza')
 $files = @{ WezTerm = "$HOME\.config\wezterm\colors\tavolozza.toml"; Alacritty = "$env:APPDATA\alacritty\tavolozza.toml"; fzf = "$HOME\.config\tavolozza\fzf.ps1" }
@@ -113,10 +124,10 @@ $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; New-I
 foreach ($v in 0, 1) { Set-ItemProperty $k AppsUseLightTheme $v -Type DWord; [Desk]::ThemeChanged(); $want = $v ? $t.light.background : $t.dark.background; Check "follows Windows to $($v ? 'light' : 'dark')" (Until 6 { (Get-Content -Raw $files.Alacritty).Contains($want) }) }
 Press 'Dark'
 
-Press 'Plain colour #b0432e'; Start-Sleep 2; Check 'a plain colour has its theme' ((Palette).name -eq '#b0432e') (Palette).name; Check 'the programs follow' ((Get-Content -Raw $terminal).Contains((Palette).dark.background))
+Press 'Plain colour #b0432e'; WaitPalette '#b0432e'; Check 'a plain colour has its theme' ((Palette).name -eq '#b0432e') (Palette).name; Check 'the programs follow' ((Get-Content -Raw $terminal).Contains((Palette).dark.background))
 Picture 'chosen-plain' | Out-Null; $p = Bare 'desktop-plain'; Check 'the whole desktop has the colour' ((Same $p 600 25 0xb0 0x43 0x2e 3) -and (Same $p 600 400 0xb0 0x43 0x2e 3) -and (Same $p 900 650 0xb0 0x43 0x2e 3)) "$($p.GetPixel(600, 25)) $($p.GetPixel(600, 400))"
 
-Open; Press 'Put my wallpaper back'; Start-Sleep 3
+Open; Press 'Put my wallpaper back'; Start-Sleep 5
 Check 'undo: the picture, the colour and the fit of before' ([Desk]::Paper() -eq $mine -and [Desk]::Color() -eq 0x305070 -and [Desk]::Fit() -eq 3) "$([Desk]::Paper()) $([Desk]::Color())"
 Check 'undo: the colours follow' ((Palette).name -eq 'mine'); Check 'undo: the button is gone' (-not (Named 'Put my wallpaper back'))
 $p = Bare 'desktop-undone'; Check 'undo: it is on the desktop' ((Enough (Fitted $p $mine)) -and (Same $p 600 25 0x70 0x50 0x30)) (Fitted $p $mine)
@@ -124,7 +135,7 @@ $p = Bare 'desktop-undone'; Check 'undo: it is on the desktop' ((Enough (Fitted 
 # The user changes it in Settings, which has nothing to do with Tavolozza.
 [Desk]::Choose("$Pictures\Ember.png"); Check 'follows a change made elsewhere' (Until 20 { (Palette).name -eq 'Ember' }) (Palette).name
 $r = Command set '#173b3f'; Check 'the command sets a plain colour, and the open app follows' ($r.Code -eq 0 -and (Until 10 { (Palette).name -eq '#173b3f' })) "$($r.Out) $($r.Error)"
-Remove-Item $mine; Open; Press 'Put my wallpaper back'; Start-Sleep 3; Check 'undo goes back to the last own choice' ([Desk]::Paper() -eq "$Pictures\Ember.png") ([Desk]::Paper())
+Remove-Item $mine; Open; Press 'Put my wallpaper back'; Start-Sleep 5; Check 'undo goes back to the last own choice' ([Desk]::Paper() -eq "$Pictures\Ember.png") ([Desk]::Paper())
 
 Front (Window); $x, $y = Spot 'Wallpaper Moss'; [Desk]::RightClick($x, $y); Start-Sleep 1; Picture 'menu' | Out-Null
 $item = $A::RootElement.FindFirst($Tree::Descendants, [System.Windows.Automation.PropertyCondition]::new($A::NameProperty, 'Take only the colours')); if ($item) { $q = $item.Current.BoundingRectangle; [Win]::Click([int]($q.X + 30), [int]($q.Y + $q.Height / 2)) }; Start-Sleep 2; Picture 'only-colours' | Out-Null
@@ -133,10 +144,10 @@ Press 'Follow the wallpaper'; Check 'and back to the wallpaper' ((Palette).name 
 
 # A plain background and a slide show of Windows itself come back too.
 [Desk]::Set(0x604020, 3); [Desk]::NoPicture(); Check "reads the plain background of Windows" (Until 20 { (Palette).name -eq '#204060' }) (Palette).name
-Press 'Wallpaper Lagoon'; Start-Sleep 2; $set = [Desk]::Paper(); Press 'Put my wallpaper back'; Start-Sleep 3; Check 'undo: a plain background' ($set -eq "$Pictures\Lagoon.png" -and -not [Desk]::Paper() -and [Desk]::Color() -eq 0x604020) "$set, then '$([Desk]::Paper())' $([Desk]::Color())"
+Press 'Wallpaper Lagoon'; WaitPalette 'Lagoon'; $set = [Desk]::Paper(); Press 'Put my wallpaper back'; Start-Sleep 5; Check 'undo: a plain background' ($set -eq "$Pictures\Lagoon.png" -and -not [Desk]::Paper() -and [Desk]::Color() -eq 0x604020) "$set, then '$([Desk]::Paper())' $([Desk]::Color())"
 $p = Bare 'desktop-solid'; Check 'undo: it is on the desktop' (Same $p 600 400 0x20 0x40 0x60 3) $p.GetPixel(600, 400)
 [Desk]::Slides($Pictures, 1800000); Start-Sleep 4; if ([Desk]::Sliding()) {
-  Open; Press 'Plain colour #1b2748'; Start-Sleep 3; $stopped = -not [Desk]::Sliding(); $n = (Palette).name; Start-Sleep 3; Press 'Put my wallpaper back'; Start-Sleep 4
+  Open; Press 'Plain colour #1b2748'; WaitPalette '#1b2748'; $stopped = -not [Desk]::Sliding(); $n = (Palette).name; Start-Sleep 3; Press 'Put my wallpaper back'; Start-Sleep 4
   Check 'undo: a slide show' ($stopped -and $n -eq '#1b2748' -and [Desk]::Sliding() -and [Desk]::SlideTime() -eq 1800000) "stopped $stopped, $n, runs again $([Desk]::Sliding()) every $([Desk]::SlideTime()), $([Desk]::Paper())"
 } else { '  --    this Windows runs no slide show, so its undo was not tried' }
 
