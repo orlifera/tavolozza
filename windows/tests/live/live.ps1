@@ -82,8 +82,8 @@ function Open { $q = Start-Process $Exe -PassThru; $q.WaitForExit(15000) | Out-N
 function Press($name) { Front (Window); $x, $y = Spot $name; [Win]::Click($x, $y); Start-Sleep -Milliseconds 900 }
 function Palette { Get-Content -Raw "$Data\palette.json" | ConvertFrom-Json }
 function WaitPalette($name) { Until 12 { try { (Palette).name -eq $name } catch { $false } } | Out-Null; Start-Sleep 1 }
-# Windows itself can show a message about its paging file on this machine.
-function CloseNotices { foreach ($h in [Win]::Of(0)) { if ([Win]::Title($h) -eq 'System Properties') { Front $h; [Win]::Keys(0x0D); Start-Sleep 1 } } }
+# On this machine Windows itself can show a message about its paging file, and then a window to change it.
+function CloseNotices { foreach ($i in 1..4) { $h = [Win]::Of(0) | Where-Object { [Win]::Title($_) -in 'System Properties', 'Performance Options' } | Select-Object -First 1; if (-not $h) { return }; Front $h; [Win]::Keys(0x1B); Start-Sleep 2 } }
 function Bare($name) { CloseNotices; $Shell.MinimizeAll(); Start-Sleep 2; [Win]::SetCursorPos(1000, 500) | Out-Null; $p = Picture $name; return $p }
 function Same($p, $x, $y, $r, $g, $b, $slack = 8) { $c = $p.GetPixel($x, $y); return [math]::Abs($c.R - $r) -le $slack -and [math]::Abs($c.G - $g) -le $slack -and [math]::Abs($c.B - $b) -le $slack }
 # The picture fitted to the width of the screen, compared at points away from the icons and from the taskbar.
