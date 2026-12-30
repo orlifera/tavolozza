@@ -1,0 +1,60 @@
+{
+  "dark" : {
+    "accent" : "#9fbd7d",
+    "ansi" : [
+      "#324938",
+      "#da9c96",
+      "#91bb91",
+      "#bdae77",
+      "#92afde",
+      "#c79ec8",
+      "#71bdc1",
+      "#aabdaf",
+      "#708776",
+      "#f5b5af",
+      "#aad5a9",
+      "#d6c78f",
+      "#abc9f9",
+      "#e1b7e3",
+      "#8bd7da",
+      "#e4eee6"
+    ],
+    "background" : "#0b2113",
+    "border" : "#324938",
+    "muted" : "#708776",
+    "onAccent" : "#0b2113",
+    "subtext" : "#aabdaf",
+    "surface" : "#172d1e",
+    "text" : "#e4eee6"
+  },
+  "light" : {
+    "accent" : "#587336",
+    "ansi" : [
+      "#20231b",
+      "#8c5550",
+      "#4a714b",
+      "#736630",
+      "#4d6791",
+      "#7c577e",
+      "#237377",
+      "#4f5545",
+      "#7b846d",
+      "#77413d",
+      "#375d38",
+      "#5f521b",
+      "#3a537c",
+      "#674469",
+      "#005f63",
+      "#cbd6ba"
+    ],
+    "background" : "#f2f6ec",
+    "border" : "#cbd6ba",
+    "muted" : "#7b846d",
+    "onAccent" : "#f2f6ec",
+    "subtext" : "#4f5545",
+    "surface" : "#e6ecde",
+    "text" : "#20231b"
+  },
+  "name" : "Moss",
+  "version" : 1
+}
