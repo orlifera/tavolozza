@@ -99,4 +99,14 @@ final class CoreTests: XCTestCase {
         try Data(#"{"accent":true}"#.utf8).write(to: file); XCTAssertTrue(Store(folder: dir).state.accent); XCTAssertEqual(Store(folder: dir).state.targets, [])
         try Data("oops".utf8).write(to: file); XCTAssertEqual(Store(folder: dir).state, AppState())
     }
+    func testADamagedFileIsKept() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }
+        try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let file = d.appendingPathComponent("state.json"); try Data("oops".utf8).write(to: file)
+        let s = Store(folder: d); XCTAssertEqual(s.state, AppState())
+        var told = 0; s.onChange.append { told += 1 }
+        s.update { $0.accent = true }; s.update { $0.accent = true }; XCTAssertEqual(told, 1, "the same value again is not a change")
+        XCTAssertEqual(try String(contentsOf: file.appendingPathExtension("damaged"), encoding: .utf8), "oops"); XCTAssertTrue(Store(folder: d).state.accent)
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int, 0o600)
+    }
 }
