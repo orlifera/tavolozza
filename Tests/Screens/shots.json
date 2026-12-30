@@ -1,0 +1,8 @@
+{
+  "app": "build/Build/Products/Debug/Tavolozza.app/Contents/MacOS/Tavolozza",
+  "env": {"TAVOLOZZA_DATA": "$DATA", "TAVOLOZZA_SNAPSHOT": "$OUT"},
+  "shots": [
+    {"name": "window-light", "files": {"state.json": {"appearance": "light", "picture": "$DATA/pictures/Lagoon.png", "folder": "$DATA/pictures", "targets": ["ghostty"], "colours": ["#8a4f7d"]}}, "copies": {"pictures": "pictures"}},
+    {"name": "window-dark", "files": {"state.json": {"appearance": "dark", "picture": "$DATA/pictures/Ember.png", "folder": "$DATA/pictures"}}, "copies": {"pictures": "pictures"}}
+  ]
+}
