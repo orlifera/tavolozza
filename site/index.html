@@ -44,19 +44,20 @@
   .picks button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; border-radius: 12px; }
   .picks img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 12px; }
   .picks [aria-pressed=true] img { box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--accent); }
-  .picks span { display: block; padding-top: 12px; font-weight: 600; font-size: 16px; line-height: 1.3; } .picks small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+  .picks span { display: block; padding-top: 12px; font-weight: 600; font-size: 16px; line-height: 1.3; } .picks small { display: block; font-weight: 400; font-size: 16px; color: var(--soft); }
   .apps { background: var(--surface); padding-block: 88px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; align-items: center; } .two > div > * + * { margin-top: 18px; }
   .shot { border-radius: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / .28); width: 100%; }
   table { width: 100%; border-collapse: collapse; margin-top: 48px; font-size: 16px; } td, th { text-align: left; padding: 13px 16px 13px 0; border-top: 1px solid var(--line); vertical-align: top; } th { font-weight: 600; white-space: nowrap; } td code { overflow-wrap: anywhere; }
   .read { padding-block: 96px; }
-  .term { background: var(--surface); border-radius: 14px; padding: 24px 26px; margin: 0; overflow-x: auto; line-height: 1.75; }
-  .r { color: var(--red); } .g { color: var(--green); } .y { color: var(--yellow); } .b { color: var(--blue); } .m { color: var(--magenta); } .a { color: var(--accent); } .q { color: var(--muted); }
+  .term { background: var(--surface); border-radius: 14px; padding: 24px 26px; margin: 0; white-space: pre-wrap; line-height: 1.75; }
+  .r { color: var(--red); } .g { color: var(--green); } .y { color: var(--yellow); } .b { color: var(--blue); } .m { color: var(--magenta); } .a { color: var(--accent); } .q { color: var(--soft); color: color-mix(in srgb, var(--muted) 70%, var(--text)); }
   .install { padding-block: 16px 96px; } .install .two { align-items: start; } ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
   .faq { padding-bottom: 96px; } .faq div { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; margin-top: 36px; } .faq p { margin-top: 6px; color: var(--soft); font-size: 17px; }
-  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-  @media (max-width: 760px) { .open, .two, .faq div { grid-template-columns: minmax(0, 1fr); } .picks { grid-template-columns: 1fr 1fr; } .hero { height: 42svh; min-height: 260px; } .open { padding-top: 36px; } .apps, .read { padding-block: 64px; } td, th { padding-right: 12px; } }
+  footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 760px) { .open, .two, .faq div { grid-template-columns: minmax(0, 1fr); } .picks { grid-template-columns: 1fr 1fr; } .hero { height: 42svh; min-height: 260px; } .open { padding-top: 36px; } .apps, .read { padding-block: 64px; } td, th { padding-right: 12px; } .term { padding: 20px 18px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
@@ -102,16 +103,16 @@
 </section>
 
 <section class="wrap install" id="install"><div class="two">
-  <div><h2>Mix your own</h2><p class="soft">You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><a class="get" href="Tavolozza.zip" download>Download for Mac</a><p class="soft" style="font-size:15px">Tavolozza VERSION, SIZE_MB MB</p></div>
+  <div><h2>Mix your own</h2><p class="soft">You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><a class="get" href="Tavolozza.zip" download>Download for Mac</a><p class="soft" style="font-size:16px">Tavolozza VERSION, SIZE_MB MB</p></div>
   <div><ol>
     <li>Unzip the download and drag <b>Tavolozza</b> into <b>Applications</b>.</li>
     <li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li>
     <li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
     <li>Choose a wallpaper, switch on the programs you use and paste each setup line.</li>
-  </ol><p class="soft" style="font-size:15px">To check the download, run <code>shasum -a 256 ~/Downloads/Tavolozza.zip</code>. It should print <code style="overflow-wrap:anywhere">SHA_PLACEHOLDER</code></p></div>
+  </ol><p class="soft" style="font-size:16px">To check the download, run <code>shasum <span style="white-space:nowrap">-a</span> 256 ~/Downloads/Tavolozza.zip</code>. It should print <code style="overflow-wrap:anywhere">SHA_PLACEHOLDER</code></p></div>
 </div>
 <div class="two" id="windows" style="margin-top:72px">
-  <div><h2>On Windows&nbsp;11, in&nbsp;beta</h2><p>It colours Windows Terminal by itself, and WezTerm, Alacritty, Warp, fzf, VS Code and Cursor. One button puts your old wallpaper back.</p><a class="get" href="WINDOWS_URL/Tavolozza-win-x64.zip">Download for Windows</a><p class="soft" style="font-size:15px">WINDOWS_MB MB. There is <a href="WINDOWS_URL/Tavolozza-win-arm64.zip">one for a PC with an Arm chip</a> too.</p></div>
+  <div><h2>On Windows&nbsp;11, in&nbsp;beta</h2><p>It colours Windows Terminal by itself, and WezTerm, Alacritty, Warp, fzf, VS Code and Cursor. One button puts your old wallpaper back.</p><a class="get" href="WINDOWS_URL/Tavolozza-win-x64.zip">Download for Windows</a><p class="soft" style="font-size:16px">WINDOWS_MB MB. There is <a href="WINDOWS_URL/Tavolozza-win-arm64.zip">one for a PC with an Arm chip</a> too.</p></div>
   <div><ol>
     <li>Unzip the download and open <b>Tavolozza.exe</b>.</li>
     <li>Windows will warn that it doesn’t know who made it. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -126,7 +127,7 @@
   <section><h3>Can my own app use the colours?</h3><p>Yes. The current theme is a small JSON file, described in the <a href="https://github.com/orlifera/tavolozza/blob/main/docs/palette-file.md">documentation</a>.</p></section>
 </div></section>
 </main>
-<footer><div class="wrap"><a href="https://github.com/orlifera/tavolozza">Source on GitHub</a><a href="https://cornice-app.netlify.app/">Cornice, a glass bar for your Mac</a><span class="soft">Paintings: Hokusai and David, public domain</span><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></div></footer>
+<footer><div class="wrap"><a href="https://github.com/orlifera/tavolozza">Source on GitHub</a><a href="https://cornice-app.netlify.app/">Cornice, a glass bar for your Mac</a><a href="https://citofono-app.netlify.app/">Citofono, a notch for Claude Code</a><span class="soft">Paintings: Hokusai and David, public domain</span><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></div></footer>
 <script>
   const names = { "great-wave": "The Great Wave by Hokusai", "red-fuji": "Red Fuji by Hokusai", "horatii": "Oath of the Horatii by David", "tago-bay": "Tago Bay by Hokusai" };
   const picks = document.querySelectorAll("[data-pick]"), picture = document.getElementById("picture"), shot = document.getElementById("shot");
