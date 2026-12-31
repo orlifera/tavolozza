@@ -57,8 +57,6 @@
   footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
   @media (max-width: 760px) { .open, .two, .faq div { grid-template-columns: minmax(0, 1fr); } .picks { grid-template-columns: 1fr 1fr; } .hero { height: 42svh; min-height: 260px; } .open { padding-top: 36px; } .apps, .read { padding-block: 64px; } td, th { padding-right: 12px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
-.badges a { display: block; line-height: 0; }
 </style>
 </head>
 <body>
@@ -67,7 +65,7 @@
 <div class="strip" aria-hidden="true"><i style="background:var(--ground)"></i><i style="background:var(--surface)"></i><i style="background:var(--line)"></i><i style="background:var(--muted)"></i><i style="background:var(--text)"></i><i style="background:var(--accent)"></i><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i><i style="background:var(--magenta)"></i><i style="background:var(--cyan)"></i></div>
 <section class="wrap open">
   <h1>Your wallpaper picks the colours</h1>
-  <div><p>Tavolozza is a small Mac app. Choose a picture or a plain colour for your desktop, and it makes a matching theme for your terminal, its tools and your editor.</p><a class="get" href="#install">Get Tavolozza</a><p class="badges"><a href="https://github.com/orlifera/tavolozza/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/tavolozza#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/tavolozza/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p></div>
+  <div><p>Tavolozza is a small Mac app. Choose a picture or a plain colour for your desktop, and it makes a matching theme for your terminal, its tools and your editor.</p><a class="get" href="#install">Get Tavolozza</a></div>
 </section>
 <section class="wrap picks" aria-label="Try a picture: this page takes its colours"><button type="button" data-pick="great-wave" aria-pressed="true"><img src="great-wave-small.webp" alt="" width="120" height="72"><span>The Great Wave<small>Hokusai</small></span></button><button type="button" data-pick="red-fuji" aria-pressed="false"><img src="red-fuji-small.webp" alt="" width="120" height="72"><span>Red Fuji<small>Hokusai</small></span></button><button type="button" data-pick="horatii" aria-pressed="false"><img src="horatii-small.webp" alt="" width="120" height="72"><span>Oath of the Horatii<small>David</small></span></button><button type="button" data-pick="tago-bay" aria-pressed="false"><img src="tago-bay-small.webp" alt="" width="120" height="72"><span>Tago Bay<small>Hokusai</small></span></button></section>
 
@@ -128,7 +126,7 @@
   <section><h3>Can my own app use the colours?</h3><p>Yes. The current theme is a small JSON file, described in the <a href="https://github.com/orlifera/tavolozza/blob/main/docs/palette-file.md">documentation</a>.</p></section>
 </div></section>
 </main>
-<footer><div class="wrap"><a href="https://github.com/orlifera/tavolozza">Source on GitHub</a><a href="https://cornice-app.netlify.app/">Cornice, a glass bar for your Mac</a><span class="soft">Paintings: Hokusai and David, public domain</span></div></footer>
+<footer><div class="wrap"><a href="https://github.com/orlifera/tavolozza">Source on GitHub</a><a href="https://cornice-app.netlify.app/">Cornice, a glass bar for your Mac</a><span class="soft">Paintings: Hokusai and David, public domain</span><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></div></footer>
 <script>
   const names = { "great-wave": "The Great Wave by Hokusai", "red-fuji": "Red Fuji by Hokusai", "horatii": "Oath of the Horatii by David", "tago-bay": "Tago Bay by Hokusai" };
   const picks = document.querySelectorAll("[data-pick]"), picture = document.getElementById("picture"), shot = document.getElementById("shot");
