@@ -4,6 +4,8 @@
 
 # Tavolozza
 
+[![Tests](https://raw.githubusercontent.com/orlifera/tavolozza/badges/tests.svg)](https://github.com/orlifera/tavolozza/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/tavolozza/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/tavolozza/badges/version.svg)](https://github.com/orlifera/tavolozza/releases/latest)
+
 **Choose a wallpaper, and your terminal and editor take its colours.**
 
 Native Swift, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
